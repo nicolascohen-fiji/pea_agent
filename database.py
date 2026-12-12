@@ -135,6 +135,13 @@ def init_db():
         """)
 
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS set_aside (
+                rec_key TEXT PRIMARY KEY,
+                set_on TEXT NOT NULL
+            )
+        """)
+
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS profile (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
@@ -225,6 +232,24 @@ def save_recommendations(run_date, recommendations):
              getattr(r, "isin", None), getattr(r, "ref_price", None))
             for r in recommendations
         ])
+
+
+def get_set_aside():
+    """Identifiants des optimisations que l'utilisateur a mises de côté."""
+
+    with get_connection() as conn:
+        return {row["rec_key"] for row in conn.execute("SELECT rec_key FROM set_aside")}
+
+
+def set_aside(rec_key, aside):
+    """Met une optimisation de côté (aside=True) ou la reprend (aside=False)."""
+
+    with get_connection() as conn:
+        if aside:
+            conn.execute("INSERT OR REPLACE INTO set_aside (rec_key, set_on) VALUES (?, ?)",
+                         (rec_key, date.today().isoformat()))
+        else:
+            conn.execute("DELETE FROM set_aside WHERE rec_key = ?", (rec_key,))
 
 
 def get_recommendation_history():

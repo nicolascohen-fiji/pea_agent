@@ -91,6 +91,21 @@ try:
     assert "Optimisations de votre PEA" in page_text
     assert "Meilleur moment" not in page_text
 
+    # Mettre de côté une optimisation, puis la reprendre
+    aside_buttons = [b for b in at.button if b.label == "Mettre de côté"]
+    assert aside_buttons, "chaque optimisation doit proposer de la mettre de côté"
+    kept_before = len(aside_buttons)
+    aside_buttons[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(database.get_set_aside()) == 1
+    assert len([b for b in at.button if b.label == "Mettre de côté"]) == kept_before - 1
+    resume = [b for b in at.button if b.label == "Reprendre"]
+    assert len(resume) == 1
+    resume[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert not database.get_set_aside()
+    assert len([b for b in at.button if b.label == "Mettre de côté"]) == kept_before
+
     for page in ("views/orders.py", "views/analyse.py", "views/settings.py"):
         at.switch_page(page).run()
         assert not at.exception, (page, [e.value for e in at.exception])

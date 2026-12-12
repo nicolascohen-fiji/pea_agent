@@ -160,32 +160,50 @@ with tab_cash:
 with tab_ideas:
     ui.section("Optimisations de votre PEA", "tune", "blue",
                "Trois sortes de pistes : ce qui déséquilibre votre PEA, les ETF à étudier "
-               "pour le compléter, et les frais à réduire.")
+               "pour le compléter, et les frais à réduire. Gardez celles qui vous parlent, "
+               "mettez les autres de côté : vous pouvez les reprendre à tout moment.")
+    aside_keys = database.get_set_aside()
+    idea_pairs = list(zip(plan["ideas"], idea_acts))
+    kept_ideas = [(i, a) for i, a in idea_pairs if a.key not in aside_keys]
+    kept_div = [a for a in div_actions if a.key not in aside_keys]
+    kept_fees = [a for a in fee_actions if a.key not in aside_keys]
+    set_aside_acts = [a for a in optimizations if a.key in aside_keys]
+
     with st.container(horizontal=True):
-        st.metric("Idées d'ETF", len(idea_acts), border=True)
-        st.metric("Points à surveiller", len(div_actions), border=True)
-        st.metric("Frais à réduire", len(fee_actions), border=True)
+        st.metric("Idées d'ETF", len(kept_ideas), border=True)
+        st.metric("Points à surveiller", len(kept_div), border=True)
+        st.metric("Frais à réduire", len(kept_fees), border=True)
+        st.metric("Mises de côté", len(set_aside_acts), border=True)
 
     if not optimizations:
         st.info("Aucune optimisation à proposer pour l'instant.",
                 icon=":material/check_circle:")
+    elif not (kept_ideas or kept_div or kept_fees):
+        st.info("Toutes les pistes sont mises de côté. Reprenez-en une plus bas.",
+                icon=":material/bookmark:")
 
-    if div_actions:
+    if kept_div:
         st.markdown("#### :orange[:material/warning:] À surveiller")
-        for action in div_actions:
+        for action in kept_div:
             ui.compact_card(action, ":material/warning:", "orange")
 
-    if idea_acts:
+    if kept_ideas:
         st.markdown("#### :blue[:material/lightbulb:] Idées d'ETF éligibles")
         st.caption("Classées par score. Ce sont des pistes à étudier, pas des ordres : "
                    "l'ordre prévu est indicatif.")
-        for idea, action in zip(plan["ideas"], idea_acts):
+        for idea, action in kept_ideas:
             ui.idea_card(idea, action)
 
-    if fee_actions:
+    if kept_fees:
         st.markdown("#### :green[:material/savings:] Frais à réduire")
-        for action in fee_actions:
+        for action in kept_fees:
             ui.compact_card(action, ":material/savings:", "green")
+
+    if set_aside_acts:
+        with st.expander(f"Mises de côté ({len(set_aside_acts)})",
+                         icon=":material/bookmark:"):
+            for action in set_aside_acts:
+                ui.set_aside_row(action)
 
     avoid = opportunities.avoid_list(ranked)
     if avoid:

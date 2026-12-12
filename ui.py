@@ -6,6 +6,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
+import database
 import services
 import timing
 
@@ -235,6 +236,29 @@ def _reason_chips(idea):
     return chips
 
 
+def aside_button(action, aside=True):
+    """Bouton pour garder une optimisation ou la mettre de côté (et inversement)."""
+
+    if aside:
+        label, icon, help_text = ("Mettre de côté", ":material/bookmark_remove:",
+                                  "Masque cette piste ; vous pourrez la reprendre plus bas.")
+    else:
+        label, icon, help_text = ("Reprendre", ":material/undo:",
+                                  "Remet cette piste dans les optimisations proposées.")
+    st.button(label, icon=icon, help=help_text, key=f"aside-{action.key}",
+              on_click=database.set_aside, args=(action.key, aside))
+
+
+def set_aside_row(action):
+    """Ligne d'une optimisation mise de côté, avec le bouton pour la reprendre."""
+
+    with st.container(border=True, horizontal=True, vertical_alignment="center"):
+        with st.container(width="stretch"):
+            st.markdown(f"**{fr(action.title)}**")
+            st.caption(fr(action.detail))
+        aside_button(action, aside=False)
+
+
 def idea_card(idea, action):
     """Carte d'une idée d'ETF : chiffres clés, pourquoi, contenu et ordre prévu."""
 
@@ -270,6 +294,7 @@ def idea_card(idea, action):
                            "la limite avec les cours du jour.")
         elif action.no_order:
             st.caption(f":material/block: {fr(action.no_order)}")
+        aside_button(action)
 
 
 def compact_card(action, icon, color):
@@ -283,6 +308,7 @@ def compact_card(action, icon, color):
                 st.markdown("\n".join(f"- {fr(driver)}" for driver in action.drivers))
             if action.no_order:
                 st.markdown(f":material/block: {fr(action.no_order)}")
+        aside_button(action)
 
 
 def target_row(label, actual, target, reference=None):
