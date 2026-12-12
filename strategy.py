@@ -88,6 +88,7 @@ class Action:
     drivers: list = field(default_factory=list)
     no_order: str | None = None
     ref_price: float | None = None
+    existing_order: dict | None = None
 
     def to_recommendation(self):
         detail = self.detail
@@ -413,6 +414,7 @@ def _review_pending(order, close, pf_sat_weight, total, tgt, today):
             no_order="Aucun nouvel ordre : il suffit d'annuler l'ordre existant chez votre courtier.",
             invalidation="Reprenez cet achat quand le cœur atteint sa cible.",
             isin=order["isin"], order_ref=order["order_ref"], ref_price=price,
+            existing_order=order,
         )
     if prob < 0.15:
         new_limit = suggest_buy_limit(price, sigma, sessions)
@@ -432,6 +434,7 @@ def _review_pending(order, close, pf_sat_weight, total, tgt, today):
                 f"soit {new_limit / price - 1:+.1%} par rapport au cours",
             ],
             isin=order["isin"], order_ref=order["order_ref"], ref_price=price,
+            existing_order=order,
         )
     return Action(
         f"keep-{order['order_ref']}", "info", "CONSERVER",
@@ -439,7 +442,7 @@ def _review_pending(order, close, pf_sat_weight, total, tgt, today):
         f"{label} : {prob:.0%} de chances d'exécution sur {sessions} séance(s).",
         drivers=[fill_facts, f"Chances d'exécution : {prob:.0%} sur {sessions} séance(s)"],
         no_order="Aucune action : laissez l'ordre en place.",
-        isin=order["isin"], order_ref=order["order_ref"],
+        isin=order["isin"], order_ref=order["order_ref"], existing_order=order,
     )
 
 

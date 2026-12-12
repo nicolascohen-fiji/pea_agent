@@ -1,5 +1,7 @@
 """Fiche d'ordre : valeurs à saisir chez le courtier et durée de validité."""
 
+from datetime import date
+
 import numpy as np
 
 import strategy
@@ -14,6 +16,32 @@ def validity_date(today):
 
     start = next_business_day(today)
     return np.busday_offset(start, strategy.ORDER_VALIDITY_SESSIONS - 1).item()
+
+
+def pending_sheet(order):
+    """Détail d'un ordre déjà passé chez le courtier et encore en attente."""
+
+    amount = order["quantity"] * order["limit_price"]
+    reference = order["order_ref"]
+    validity = (f"jusqu'au {date.fromisoformat(order['valid_until']):%d/%m/%Y}"
+                if order.get("valid_until") else "sans échéance")
+    rows = [
+        ("Compte", "PEA"),
+        ("Sens", "Achat" if order["side"] == "ACHAT" else "Vente"),
+        ("Valeur", order["name"]),
+        ("Code ISIN", order["isin"]),
+        ("Place de cotation", "Euronext Paris (en €)"),
+        ("Quantité", f"{order['quantity']:g}"),
+        ("Type d'ordre", "À cours limité"),
+        ("Prix limite", f"{order['limit_price']:,.3f} €".replace(".", ",")),
+        ("Validité", validity),
+        ("Règlement", "Comptant"),
+        ("Montant réservé", f"{amount:,.2f} €".replace(",", "\u202f").replace(".", ",")),
+        ("Passé le", f"{date.fromisoformat(order['order_date']):%d/%m/%Y}"),
+    ]
+    if not reference.startswith("LOCAL-"):
+        rows.append(("Référence BoursoBank", reference))
+    return rows
 
 
 def order_sheet(ticket, today):

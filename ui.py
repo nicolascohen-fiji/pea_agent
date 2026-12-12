@@ -116,11 +116,22 @@ def order_table(ticket):
     st.table(pd.DataFrame(rows, columns=["Champ", "À saisir"]).set_index("Champ"))
 
 
+def pending_order_table(order):
+    """Les valeurs de l'ordre déjà passé chez le courtier."""
+
+    rows = timing.pending_sheet(order)
+    st.table(pd.DataFrame(rows, columns=["Champ", "Ordre en place"]).set_index("Champ"))
+
+
 def _order_block(action):
     ticket = action.ticket
+    if action.existing_order:
+        st.markdown("**Ordre actuellement en attente chez BoursoBank**")
+        pending_order_table(action.existing_order)
     if ticket:
         planned = ticket.get("planned")
         st.markdown("**Ordre prévu (indicatif)**" if planned
+                    else "**Nouvel ordre à saisir à la place**" if action.existing_order
                     else "**L'ordre à passer chez BoursoBank**")
         order_table(ticket)
         if planned:

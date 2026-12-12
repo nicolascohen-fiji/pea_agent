@@ -111,7 +111,10 @@ if notes or snap.alerts:
     with st.expander(f"À savoir ({len(notes) + len(snap.alerts)})",
                      icon=":material/info:"):
         for item in notes:
-            st.markdown(f"**{ui.fr(item.title)}**  \n{ui.fr(item.detail)}")
+            if item.existing_order:
+                ui.action_card(item, interactive=False)
+            else:
+                st.markdown(f"**{ui.fr(item.title)}**  \n{ui.fr(item.detail)}")
         for item in snap.alerts:
             st.markdown(f"**{ui.fr(item.title)}**  \n{ui.fr(item.detail)}")
 

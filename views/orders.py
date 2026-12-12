@@ -70,6 +70,10 @@ for order in snap.pending:
                      "(estimation d'après la volatilité récente)",
             )
 
+        with st.expander("Détail de l'ordre chez BoursoBank", icon=":material/receipt_long:",
+                         expanded=True):
+            ui.pending_order_table(order)
+
         with st.container(horizontal=True):
             with st.popover("Marquer comme exécuté", icon=":material/check:"):
                 price = st.number_input(

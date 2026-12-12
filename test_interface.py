@@ -76,6 +76,8 @@ try:
     # Après l'enregistrement, pas de nouvel ordre immédiat : tranche suivante différée
     assert not [b for b in at.button if b.label == "J'ai passé cet ordre"]
     assert any("Prochaine tranche" in m.value for m in at.markdown)
+    assert any("Ordre actuellement en attente chez BoursoBank" in m.value
+               for m in at.markdown), "l'ordre en attente doit être détaillé"
 
     at.switch_page("views/recommandations.py").run()
     assert not at.exception, [e.value for e in at.exception]
@@ -109,6 +111,8 @@ try:
     for page in ("views/orders.py", "views/analyse.py", "views/settings.py"):
         at.switch_page(page).run()
         assert not at.exception, (page, [e.value for e in at.exception])
+        if page == "views/orders.py":
+            assert any(e.label == "Détail de l'ordre chez BoursoBank" for e in at.expander)
         if page == "views/analyse.py":
             text = " ".join(m.value for m in at.markdown)
             assert "Suivi des recommandations passées" in text
