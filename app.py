@@ -1,6 +1,17 @@
+import os
+import shutil
+
 import streamlit as st
 
 import access
+
+# Le bouton « Deploy » de Streamlit appelle git : on le rend visible même si le terminal
+# a été ouvert avant l'installation de Git.
+if shutil.which("git") is None:
+    for folder in (r"C:\Program Files\Git\cmd", r"C:\Program Files (x86)\Git\cmd"):
+        if os.path.isdir(folder):
+            os.environ["PATH"] = folder + os.pathsep + os.environ.get("PATH", "")
+            break
 
 st.set_page_config(
     page_title="PEA Assistant",
