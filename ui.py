@@ -270,6 +270,22 @@ def set_aside_row(action):
         aside_button(action, aside=False)
 
 
+def placed_order_button(action):
+    """Bouton « J'ai passé cet ordre » : valeurs réellement saisies, puis enregistrement."""
+
+    ticket = action.ticket
+    with st.popover("J'ai passé cet ordre", icon=":material/check:",
+                    help="Enregistre l'ordre dans « Ordres en attente »."):
+        st.caption("Indiquez les valeurs saisies chez BoursoBank.")
+        qty = st.number_input("Quantité", min_value=1, value=int(ticket["qty"]), step=1,
+                              key=f"placed-qty-{action.key}")
+        limit = st.number_input("Prix limite (€)", min_value=0.0001,
+                                value=float(ticket["limit"]), step=0.01, format="%.3f",
+                                key=f"placed-limit-{action.key}")
+        st.button("Enregistrer l'ordre", type="primary", key=f"placed-{action.key}",
+                  on_click=services.register_order, args=(action, qty, limit))
+
+
 def idea_card(idea, action):
     """Carte d'une idée d'ETF : chiffres clés, pourquoi, contenu et ordre prévu."""
 
@@ -306,7 +322,10 @@ def idea_card(idea, action):
                            "la limite avec les cours du jour.")
         if action.no_order:
             st.caption(f":material/block: {fr(action.no_order)}")
-        aside_button(action)
+        with st.container(horizontal=True):
+            if action.ticket:
+                placed_order_button(action)
+            aside_button(action)
 
 
 def compact_card(action, icon, color):

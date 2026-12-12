@@ -284,13 +284,17 @@ def positions_view(snap):
     return pd.DataFrame(rows)
 
 
-def register_order(action):
+def register_order(action, qty=None, limit=None):
+    """Enregistre l'ordre passé ; quantité et limite peuvent différer de la proposition."""
+
     ticket = action.ticket
+    qty = ticket["qty"] if qty is None else qty
+    limit = ticket["limit"] if limit is None else limit
     reference = f"LOCAL-{datetime.now():%Y%m%d%H%M%S}-{ticket['isin'][-4:]}"
     valid_until = timing.validity_date(date.today())
     database.save_pending_order(
         reference, date.today().isoformat(), ticket["side"], ticket["isin"],
-        ticket["name"], ticket["qty"], ticket["limit"], str(valid_until),
+        ticket["name"], qty, limit, str(valid_until),
     )
     st.toast("Ordre enregistré. Il apparaît dans « Ordres en attente ».",
              icon=":material/check_circle:")

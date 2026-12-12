@@ -112,6 +112,14 @@ try:
     assert not database.get_set_aside()
     assert len([b for b in at.button if b.label == "Mettre de côté"]) == kept_before
 
+    # Enregistrer un ordre passé depuis une idée d'ETF
+    placed = [b for b in at.button if b.label == "Enregistrer l'ordre"]
+    assert placed, "chaque idée d'ETF doit proposer d'enregistrer l'ordre passé"
+    orders_before = len(database.get_pending_orders())
+    placed[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(database.get_pending_orders()) == orders_before + 1
+    assert database.get_pending_orders()[-1]["quantity"] >= 1
     for page in ("views/orders.py", "views/analyse.py", "views/settings.py"):
         at.switch_page(page).run()
         assert not at.exception, (page, [e.value for e in at.exception])
