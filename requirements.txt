@@ -1,0 +1,6 @@
+streamlit[auth]>=1.68
+pandas>=2.2
+numpy>=1.26
+yfinance>=0.2.54
+requests>=2.31
+pypdf>=4.0

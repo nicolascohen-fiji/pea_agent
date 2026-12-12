@@ -1,0 +1,10 @@
+# Environnement et caches
+.venv/
+__pycache__/
+*.pyc
+
+# Données personnelles : ne jamais publier
+data/*.db
+data/*.db-*
+data/imports/
+.streamlit/secrets.toml

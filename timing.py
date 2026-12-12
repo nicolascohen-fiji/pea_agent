@@ -1,0 +1,36 @@
+"""Fiche d'ordre : valeurs à saisir chez le courtier et durée de validité."""
+
+import numpy as np
+
+import strategy
+
+
+def next_business_day(day):
+    return np.busday_offset(day, 0, roll="forward").item()
+
+
+def validity_date(today):
+    """Dernière séance de validité d'un ordre passé aujourd'hui."""
+
+    start = next_business_day(today)
+    return np.busday_offset(start, strategy.ORDER_VALIDITY_SESSIONS - 1).item()
+
+
+def order_sheet(ticket, today):
+    """Valeurs à saisir dans l'écran d'ordre du courtier."""
+
+    side = "Achat" if ticket["side"] == "ACHAT" else "Vente"
+    amount = f"{ticket['amount']:,.2f}".replace(",", "\u202f").replace(".", ",")
+    return [
+        ("Compte", "PEA"),
+        ("Sens", side),
+        ("Valeur", ticket["name"]),
+        ("Code ISIN", ticket["isin"]),
+        ("Place de cotation", "Euronext Paris (en €)"),
+        ("Quantité", f"{ticket['qty']:g}"),
+        ("Type d'ordre", "À cours limité"),
+        ("Prix limite", f"{ticket['limit']:,.3f} €".replace(".", ",")),
+        ("Validité", f"jusqu'au {validity_date(today):%d/%m/%Y}"),
+        ("Règlement", "Comptant"),
+        ("Montant estimé", f"{amount} € (hors frais)"),
+    ]
