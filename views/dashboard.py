@@ -94,6 +94,44 @@ with st.container(horizontal=True):
         delta_color="off", border=True,
     )
 
+# Argent investi et rentabilité
+ui.section("Argent investi et rentabilité", "savings", "green",
+           "Ce que vous avez versé sur le PEA, ce qu'il vaut aujourd'hui et ce qu'il a rapporté.")
+deposits = snap.transactions[snap.transactions["type_operation"] == "VERSEMENT"] \
+    if not snap.transactions.empty else snap.transactions
+first_deposit = (date.fromisoformat(str(deposits["operation_date"].min())[:10])
+                 if not deposits.empty else None)
+held_days = (date.today() - first_deposit).days if first_deposit else 0
+paid_in = snap.net_contributions
+with st.container(horizontal=True):
+    st.metric("Versé sur le PEA", ui.eur(paid_in),
+              f"depuis le {first_deposit:%d/%m/%Y}" if first_deposit else None,
+              delta_color="off", border=True,
+              help="Versements moins retraits enregistrés dans l'application.")
+    st.metric("Valeur actuelle", ui.eur(snap.total_value),
+              f"titres {ui.eur(market_value, 0)} · liquidités {ui.eur(snap.cash, 0)}",
+              delta_color="off", border=True)
+    st.metric("Gain ou perte", ui.eur(snap.performance, signed=True),
+              ui.pct(snap.performance_pct, signed=True) if paid_in > 0 else None,
+              border=True, help="Valeur actuelle moins le total versé.")
+    if paid_in > 0 and held_days >= 90:
+        annual = (snap.total_value / paid_in) ** (365 / held_days) - 1
+        st.metric("Rentabilité annualisée", ui.pct(annual, signed=True),
+                  f"sur {held_days} jours", delta_color="off", border=True,
+                  help="Estimation simple qui suppose que tout a été versé au premier jour.")
+    else:
+        st.metric("Rentabilité annualisée", "n.c.", "disponible après 3 mois",
+                  delta_color="off", border=True,
+                  help="Sur une période courte, une rentabilité annualisée serait trompeuse.")
+if paid_in > 0:
+    st.caption(
+        f"Sur {ui.eur(paid_in)} versés : {ui.eur(invested_cost)} sont investis en titres "
+        f"(prix de revient, valeur actuelle {ui.eur(market_value)}) et "
+        f"{ui.eur(snap.cash)} restent en liquidités"
+        + (f", dont {ui.eur(snap.reserved)} réservés par vos ordres en attente."
+           if snap.reserved else ".")
+    )
+
 # Actions à mener
 ui.section("À faire", "checklist", "orange")
 st.markdown(f"**{services.plan_summary(snap.plan)}**")

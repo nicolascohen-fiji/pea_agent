@@ -55,10 +55,16 @@ try:
     database.init_db()
     database.set_cash(1500)
     database.save_position("FR_WORLD", "ETF MSCI WORLD", 50, 10, 10)
+    database.save_transaction(
+        operation_date="2026-12-01", value_date="2026-12-01", operation="VIR TEST",
+        value="Virement", isin=None, amount=2000.0,
+    )
 
     at = AppTest.from_file("app.py", default_timeout=120).run()
     assert not at.exception, [e.value for e in at.exception]
-
+    metrics = {m.label: m for m in at.metric}
+    assert "000,00" in metrics["Versé sur le PEA"].value
+    assert "Gain ou perte" in metrics and "Rentabilité annualisée" in metrics
     register = [b for b in at.button if b.label == "J'ai passé cet ordre"]
     assert register, "la recommandation d'achat du cœur doit proposer d'enregistrer l'ordre"
     markdown = " ".join(m.value for m in at.markdown)
