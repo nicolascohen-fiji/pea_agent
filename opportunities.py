@@ -289,6 +289,25 @@ def liquidity_plan(context, plan, ranked, profile, today=None):
             "d'avoir renforcé le cœur."
         )
 
+    # Idées sans budget libre : on chiffre quand même l'ordre pour le jour où ce sera possible
+    slot = max(MIN_SATELLITE_ORDER,
+               min(tgt["max_single"] * total, tgt["satellite"] * total / 3))
+    for idea in ideas:
+        if "ticket" in idea:
+            continue
+        sigma = idea["volatility"] / math.sqrt(strategy.TRADING_DAYS)
+        limit = strategy.suggest_buy_limit(idea["price"], sigma,
+                                           strategy.ORDER_VALIDITY_SESSIONS)
+        qty = math.floor(slot / limit)
+        if qty < 1:
+            continue
+        idea["ticket"] = {
+            "side": "ACHAT", "isin": idea["isin"], "name": idea["name"], "qty": qty,
+            "limit": limit, "amount": qty * limit, "planned": True, "unfunded": True,
+            "when": "quand le cœur aura atteint sa cible et que le budget satellites "
+                    "le permet",
+        }
+
     if profile.monthly > 0:
         notes.append(
             f"Versement mensuel de {profile.monthly:,.0f} € : investissez-le chaque mois "
@@ -343,10 +362,11 @@ def idea_actions(ideas, budget, max_single_value):
                    "risque, actualité du thème, diversification, frais)",
                    *idea["reasons"]]
         ticket = idea.get("ticket")
-        if ticket:
+        funded = bool(ticket) and not ticket.get("unfunded")
+        if funded:
             drivers.append(f"Budget satellites libre : {budget:,.0f} € "
                            f"(maximum {max_single_value:.0%} du PEA par satellite)")
-        no_order = None if ticket else (
+        no_order = None if funded else (
             f"Aucun ordre maintenant : le budget satellites libre est de "
             f"{max(budget, 0):,.0f} € (minimum {MIN_SATELLITE_ORDER:,.0f} € pour un ordre utile). "
             "Cette idée devient actionnable quand le cœur aura atteint sa cible.")

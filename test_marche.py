@@ -73,6 +73,11 @@ steps = liquidity["steps"]
 assert steps["Étape"].str.startswith("Cœur").any()
 assert steps["Montant"].sum() <= 2000 + 1e-6  # on n'investit jamais plus que les liquidités
 
+# Chaque idée d'ETF affiche un ordre prévu, même sans budget satellites libre
+idea_orders = opportunities.idea_actions(liquidity["ideas"], liquidity["satellite_budget"], 0.1)
+assert all(a.ticket and a.ticket["qty"] >= 1 and a.ticket["planned"] for a in idea_orders)
+assert all((a.no_order is None) == (not a.ticket.get("unfunded")) for a in idea_orders)
+
 # Un climat prudent ajoute une tranche
 assert strategy.tranche_count(None, "prudent") == strategy.tranche_count(None) + 1
 calm = {"trend": "haussier", "rsi": 50, "vol_ratio": 1.0}

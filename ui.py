@@ -299,11 +299,12 @@ def idea_card(idea, action):
         etf_contents(idea["isin"], expanded=True)
 
         if action.ticket:
-            with st.expander("Ordre prévu (indicatif)", icon=":material/receipt_long:"):
+            with st.expander("Ordre prévu (indicatif)", icon=":material/receipt_long:",
+                             expanded=True):
                 order_table(action.ticket)
                 st.caption(f"À passer {action.ticket['when']}. Recalculez la quantité et "
                            "la limite avec les cours du jour.")
-        elif action.no_order:
+        if action.no_order:
             st.caption(f":material/block: {fr(action.no_order)}")
         aside_button(action)
 
