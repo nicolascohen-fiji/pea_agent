@@ -572,6 +572,10 @@ def build_plan(table, cash, pending, histories, profile, today=None,
                     f"Prochaine tranche prévue : environ {qty} titres (≈ {qty * limit:,.0f} €)",
                 ],
                 no_order=f"Aucun ordre avant le {wait_until:%d/%m/%Y}.",
+                ticket={"side": "ACHAT", "isin": core["isin"], "name": core["name"],
+                        "qty": qty, "limit": limit, "amount": qty * limit,
+                        "planned": True, "when": f"le {wait_until:%d/%m/%Y}",
+                        "start_date": wait_until},
                 isin=core["isin"], next_date=wait_until, ref_price=price,
             ))
         elif qty >= 1:
@@ -601,6 +605,8 @@ def build_plan(table, cash, pending, histories, profile, today=None,
         dest = core if under_core else pf[pf["role"] != "reserve"].sort_values("weight").iloc[0]
         qty = math.floor(profile.monthly / dest["price"])
         if qty >= 1:
+            monthly_limit = suggest_buy_limit(
+                dest["price"], daily_vol(histories.get(dest["isin"])), ORDER_VALIDITY_SESSIONS)
             actions.append(Action(
                 "monthly", "info", "ACHETER",
                 f"Plan mensuel de {profile.monthly:,.0f} €",
@@ -614,6 +620,9 @@ def build_plan(table, cash, pending, histories, profile, today=None,
                      "Le cœur a atteint sa cible : le versement va à la ligne la plus sous-pondérée"),
                 ],
                 no_order="Pas d'ordre aujourd'hui : à passer lors de chaque versement.",
+                ticket={"side": "ACHAT", "isin": dest["isin"], "name": dest["name"],
+                        "qty": qty, "limit": monthly_limit, "amount": qty * monthly_limit,
+                        "planned": True, "when": "à chaque versement mensuel"},
                 isin=dest["isin"],
             ))
 

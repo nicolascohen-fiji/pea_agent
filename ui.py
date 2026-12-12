@@ -172,7 +172,7 @@ def etf_contents(isin, expanded=False):
                    "Information, pas un conseil d'achat de ces titres.")
 
 
-def action_card(action, interactive=True):
+def action_card(action, interactive=True, with_contents=True):
     """Carte d'une recommandation : motifs, ordre à saisir, contenu de l'ETF, boutons."""
 
     label, color = PRIORITY_STYLE[action.priority]
@@ -189,7 +189,7 @@ def action_card(action, interactive=True):
 
         _order_block(action)
 
-        if action.isin and action.ticket and action.ticket["side"] == "ACHAT":
+        if with_contents and action.isin and action.ticket and action.ticket["side"] == "ACHAT":
             etf_contents(action.isin)
 
         if action.invalidation:

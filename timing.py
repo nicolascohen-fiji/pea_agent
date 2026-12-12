@@ -48,6 +48,11 @@ def order_sheet(ticket, today):
     """Valeurs à saisir dans l'écran d'ordre du courtier."""
 
     side = "Achat" if ticket["side"] == "ACHAT" else "Vente"
+    start = ticket.get("start_date") or today
+    if ticket.get("planned") and not ticket.get("start_date"):
+        validity = f"{strategy.ORDER_VALIDITY_SESSIONS} séances de bourse à partir du passage"
+    else:
+        validity = f"jusqu'au {validity_date(start):%d/%m/%Y}"
     amount = f"{ticket['amount']:,.2f}".replace(",", "\u202f").replace(".", ",")
     return [
         ("Compte", "PEA"),
@@ -58,7 +63,7 @@ def order_sheet(ticket, today):
         ("Quantité", f"{ticket['qty']:g}"),
         ("Type d'ordre", "À cours limité"),
         ("Prix limite", f"{ticket['limit']:,.3f} €".replace(".", ",")),
-        ("Validité", f"jusqu'au {validity_date(today):%d/%m/%Y}"),
+        ("Validité", validity),
         ("Règlement", "Comptant"),
         ("Montant estimé", f"{amount} € (hors frais)"),
     ]

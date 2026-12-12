@@ -107,6 +107,12 @@ for action in todo:
     ui.action_card(action)
 
 notes = services.info_actions(snap.plan)
+upcoming = services.upcoming_actions(snap.plan)
+if upcoming:
+    st.markdown("**Ordres à passer plus tard**")
+    for action in upcoming:
+        ui.action_card(action, interactive=False, with_contents=False)
+
 if notes or snap.alerts:
     with st.expander(f"À savoir ({len(notes) + len(snap.alerts)})",
                      icon=":material/info:"):

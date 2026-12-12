@@ -55,7 +55,8 @@ LEVELS = {"favorable": ("Favorable", "green", ":material/trending_up:"),
           "prudent": ("Prudent", "red", ":material/shield:")}
 targets = context["targets"]
 base = targets["base"]
-due = plan["actions"] + [a for a in snap.plan if a.key in ("core-build", "core-wait")]
+due = plan["actions"] + [a for a in snap.plan
+                         if a.key in ("core-build", "core-wait", "monthly")]
 
 with st.container(horizontal=True, vertical_alignment="center",
                   horizontal_alignment="distribute"):

@@ -78,6 +78,10 @@ try:
     assert any("Prochaine tranche" in m.value for m in at.markdown)
     assert any("Ordre actuellement en attente chez BoursoBank" in m.value
                for m in at.markdown), "l'ordre en attente doit être détaillé"
+    texts = [m.value for m in at.markdown]
+    assert any("Ordres à passer plus tard" in t for t in texts)
+    assert any("Ordre prévu (indicatif)" in t for t in texts), \
+        "la prochaine tranche doit afficher l'ordre prévu"
 
     at.switch_page("views/recommandations.py").run()
     assert not at.exception, [e.value for e in at.exception]

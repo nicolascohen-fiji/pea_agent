@@ -181,18 +181,30 @@ def todo_actions(plan):
     return [
         a for a in plan
         if not a.key.startswith("keep-")
-        and (a.priority != "info" or a.ticket or a.verb in ("ANNULER", "MODIFIER"))
+        and (a.priority != "info" or _order_due(a) or a.verb in ("ANNULER", "MODIFIER"))
     ]
 
 
+def _order_due(action):
+    """Vrai si un ordre est à passer maintenant (et non prévu pour plus tard)."""
+
+    return bool(action.ticket) and not action.ticket.get("planned")
+
+
+def upcoming_actions(plan):
+    """Ordres chiffrés mais à passer plus tard (prochaine tranche, plan mensuel)."""
+
+    return [a for a in plan if a.ticket and a.ticket.get("planned")]
+
+
 def info_actions(plan):
-    todo = {a.key for a in todo_actions(plan)}
-    return [a for a in plan if a.key not in todo]
+    shown = {a.key for a in todo_actions(plan)} | {a.key for a in upcoming_actions(plan)}
+    return [a for a in plan if a.key not in shown]
 
 
 def plan_summary(plan):
     todo = todo_actions(plan)
-    to_place = [a for a in todo if a.ticket and not a.order_ref]
+    to_place = [a for a in todo if _order_due(a) and not a.order_ref]
     to_fix = [a for a in todo if a.order_ref]
     waiting = [a for a in plan if a.key == "core-wait"]
 
